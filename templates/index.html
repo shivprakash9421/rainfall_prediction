@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rainfall Forecast Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <div class="header">
+        <h1>Rainfall Forecast Engine</h1>
+        <p>Shivaji Nagar, Pune | Model: Random Forest</p>
+    </div>
+
+    <div class="panel">
+
+        <div class="field">
+            <label>Forecast Year</label>
+            <input type="number" id="year" value="2026">
+        </div>
+
+        <div class="field">
+            <label>Month</label>
+            <select id="month">
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+            </select>
+        </div>
+
+        <button onclick="predict()">Run Forecast</button>
+
+    </div>
+
+    <div class="result hidden" id="result">
+        <h2 id="value">0</h2>
+        <span>Predicted Rainfall (mm)</span>
+    </div>
+
+</div>
+
+<script>
+async function predict() {
+
+    const year = document.getElementById("year").value;
+    const month = document.getElementById("month").value;
+
+    const response = await fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({year, month})
+    });
+
+    const data = await response.json();
+
+    if(data.prediction !== undefined){
+        document.getElementById("value").innerText = data.prediction;
+        document.getElementById("result").classList.remove("hidden");
+    } else {
+        alert("Error: " + data.error);
+    }
+}
+</script>
+
+</body>
+</html>
